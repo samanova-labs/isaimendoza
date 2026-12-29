@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "001",
+    "number": "001",
+    "date": "Enero de 2027",
+    "status": "upcoming",
+    "title": "Episodio 001",
+    "topic": "",
+    "cover": "/portadas/001.svg",
+    "lines": ["Episodio", "001"],
+    "question": "",
+    "summary": "A campo abierto con Isaí se estrena en enero de 2027.",
+    "audio": ""
+  },
+  {
+    "slug": "002",
+    "number": "002",
+    "date": "Febrero de 2027",
+    "status": "upcoming",
+    "title": "Episodio 002",
+    "topic": "",
+    "cover": "/portadas/002.svg",
+    "lines": ["Episodio", "002"],
+    "question": "",
+    "summary": "El segundo episodio de A campo abierto con Isaí llega en febrero de 2027.",
+    "audio": ""
+  }
+]

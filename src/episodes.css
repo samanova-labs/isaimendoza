@@ -1,0 +1,506 @@
+.episode-archive,
+.episode-page {
+  --ep-line: clamp(1px, 0.09vw, 2px) solid currentColor;
+  --ep-action: clamp(1rem, 1.4vw, 1.625rem);
+  --ep-gap: clamp(1.5rem, 3vw, 3.5rem);
+  --ep-padding: clamp(2.5rem, 5vw, 6rem);
+  --ep-shift: 250ms var(--ease);
+  font-family: var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.episode-label {
+  font-size: clamp(0.6875rem, 0.86vw, 1rem);
+  font-weight: 730;
+  letter-spacing: 0.095em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.episode-archive,
+.episode-notes {
+  padding-inline: var(--gutter);
+  background: var(--cream);
+  color: var(--plum);
+}
+
+.episode-archive {
+  padding-block: var(--ep-gap) var(--ep-padding);
+}
+
+.episode-heading,
+.episode-nav,
+.episode-play,
+.episode-notes summary,
+.episode-story dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.episode-heading {
+  margin-bottom: var(--ep-gap);
+}
+.episode-heading h1 {
+  font-weight: 820;
+  font-size: clamp(3.875rem, 8vw, 9.625rem);
+  line-height: 0.96;
+  letter-spacing: -0.064em;
+  margin-left: -0.06em;
+}
+
+.episode-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  width: max(35.4%, 18rem);
+  font-size: clamp(1rem, 1.53vw, 1.75rem);
+  letter-spacing: -0.014em;
+  font-weight: 450;
+  border-bottom: 2px solid;
+}
+
+.episode-search > svg {
+  width: 1.25em;
+  flex: none;
+}
+
+.episode-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: max(3rem, 2.4em);
+  appearance: none;
+  background: transparent;
+}
+
+.episode-search input:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
+}
+.episode-search input::placeholder {
+  color: currentColor;
+  opacity: 0.86;
+}
+.episode-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.episode-search button {
+  font-size: 1.4em;
+  min-height: 44px;
+  min-width: 44px;
+  line-height: 1;
+}
+
+.episode-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem clamp(1rem, 3.4vw, 4rem);
+  margin-bottom: clamp(1.5rem, 2.2vw, 3rem);
+  font-size: clamp(1rem, 1.46vw, 1.75rem);
+}
+
+.episode-filters button {
+  min-height: max(44px, 2.38em);
+  font-weight: 470;
+  letter-spacing: -0.014em;
+  position: relative;
+}
+
+.episode-filters button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0.2em;
+  height: 0.13em;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform var(--ep-shift);
+}
+
+.episode-filters [aria-pressed='true'] {
+  font-weight: 710;
+}
+.episode-filters [aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+.episode-rows,
+.episode-empty {
+  border-top: var(--ep-line);
+}
+
+.episode-row {
+  --ep-cover: clamp(4.25rem, 6.88vw, 8.25rem);
+  --ep-play: clamp(44px, 3.75vw, 72px);
+  --ep-icon-gap: clamp(4rem, 9vw, 11rem);
+  position: relative;
+  border-bottom: var(--ep-line);
+}
+
+.episode-link {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--ep-cover) minmax(0, 1fr);
+  gap: clamp(1rem, 2.9vw, 3.5rem);
+  padding-block: max(1rem, 1.085vw);
+  padding-right: calc(var(--ep-icon-gap) + var(--ep-play) + 1rem);
+}
+
+.episode-link img {
+  width: 100%;
+  aspect-ratio: 1;
+  transition: transform var(--ep-shift);
+}
+
+.episode-link h2 {
+  font-size: clamp(1.5rem, 2.78vw, 3.375rem);
+  line-height: 1.06;
+  font-weight: 665;
+  letter-spacing: -0.037em;
+  margin: 0.33em 0 0 -0.04em;
+  text-wrap: balance;
+}
+
+.episode-row[data-playable='false'] .episode-link {
+  grid-template-columns: var(--ep-cover) minmax(0, 1fr) auto;
+  padding-right: var(--ep-icon-gap);
+}
+
+.episode-date {
+  font-size: clamp(1.35rem, 2.1vw, 2.625rem);
+  line-height: 1;
+}
+
+.episode-arrow {
+  position: absolute;
+  right: 1.1vw;
+  transition: transform var(--ep-shift);
+}
+
+.episode-play {
+  --grain-fill: var(--plum);
+  --grain-ink: var(--cream);
+  position: absolute;
+  inset: 0 var(--ep-icon-gap) 0 auto;
+  margin-block: auto;
+  height: var(--ep-play);
+  width: var(--ep-play);
+  transition: transform var(--ep-shift);
+}
+
+.episode-empty {
+  padding-block: var(--ep-gap);
+  font-size: var(--ep-action);
+}
+.episode-empty button,
+.episode-nav a,
+.episode-neighbor,
+.episode-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  min-height: 44px;
+  font-size: var(--ep-action);
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+
+.episode-empty button {
+  margin-top: 0.75em;
+}
+
+/* The cover and movement controls share a column boundary with the editorial notes. */
+.episode-page {
+  --ep-columns: 38.415% minmax(0, 1fr);
+  --ep-column-gap: 5.49%;
+  background: var(--plum);
+  color: var(--cream);
+}
+
+.episode-feature,
+.episode-story {
+  display: grid;
+  grid-template-columns: var(--ep-columns);
+  column-gap: var(--ep-column-gap);
+}
+
+.episode-feature {
+  grid-template-areas: 'art nav' 'art name' 'art controls';
+  grid-template-rows: auto 1fr auto;
+  padding: var(--ep-padding) var(--gutter) clamp(3rem, 6.5vw, 8rem);
+}
+
+.episode-art {
+  grid-area: art;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: start;
+}
+
+.episode-nav {
+  grid-area: nav;
+  min-height: 3.5vw;
+}
+.episode-nav .episode-label {
+  color: var(--corn);
+  font-size: clamp(0.75rem, 1vw, 1rem);
+  text-align: end;
+}
+
+.episode-feature h1 {
+  grid-area: name;
+  align-self: center;
+  font-size: clamp(2.25rem, 6.88vw, 8.25rem);
+  font-weight: 820;
+  line-height: 0.98;
+  letter-spacing: -0.056em;
+  margin-block: 3.3vw 2.4vw;
+  margin-left: -0.05em;
+  text-wrap: balance;
+}
+
+.episode-feature h1[data-long='true'] {
+  font-size: 5.74vw;
+}
+
+.episode-feature em {
+  display: block;
+  color: var(--corn);
+  font: italic 530 8.4vw / 1 var(--serif);
+  letter-spacing: -0.028em;
+  margin: 0.05em 0 0 -0.075em;
+}
+
+.episode-feature em[data-long='true'] {
+  font-size: 6.62vw;
+}
+.episode-announcement {
+  grid-area: name;
+  align-self: center;
+  margin-block: var(--ep-gap);
+}
+.episode-announcement h1 {
+  margin-block: 0;
+}
+.episode-announcement p {
+  margin-top: 0.28em;
+  font-size: clamp(1.75rem, 4.35vw, 5.25rem);
+  line-height: 1.05;
+  color: var(--corn);
+}
+.episode-neighbor {
+  grid-area: controls;
+  justify-content: space-between;
+  border-top: var(--ep-line);
+  padding-top: 0.9em;
+}
+.episode-neighbor svg {
+  flex: none;
+}
+.episode-transport {
+  grid-area: controls;
+  min-width: 0;
+}
+
+.episode-notes {
+  padding-block: var(--ep-padding) var(--ep-gap);
+}
+.episode-story {
+  row-gap: var(--ep-gap);
+  grid-template-areas: 'label intro' 'meta intro';
+  grid-template-rows: auto 1fr;
+  padding-bottom: var(--ep-padding);
+  border-bottom: var(--ep-line);
+}
+
+.episode-story .episode-label {
+  grid-area: label;
+}
+.episode-intro {
+  grid-area: intro;
+}
+.episode-intro h2 {
+  font: italic 540 clamp(2.25rem, 4.45vw, 5.5rem) / 1 var(--serif);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.episode-intro p {
+  max-width: 47ch;
+  margin-top: 1em;
+  font-size: clamp(1.125rem, 1.8vw, 2rem);
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+
+.episode-story dl {
+  grid-area: meta;
+  max-width: 83%;
+  display: grid;
+  align-content: start;
+  gap: 1.25em;
+  font-size: var(--ep-action);
+}
+
+.episode-story dt {
+  font-weight: 650;
+}
+.episode-story dd {
+  font-size: clamp(0.75rem, 1vw, 1.15rem);
+  font-weight: 550;
+  text-align: end;
+}
+
+.episode-notes details {
+  border-bottom: var(--ep-line);
+}
+.episode-notes summary {
+  padding-block: 0.95em;
+  font-size: clamp(1.3rem, 2.15vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 625;
+  cursor: pointer;
+  list-style: none;
+}
+.episode-notes summary::-webkit-details-marker {
+  display: none;
+}
+.episode-notes summary::after {
+  content: '+';
+  font-weight: 480;
+}
+.episode-notes details[open] summary::after {
+  content: '−';
+}
+.episode-notes details p {
+  max-width: 66ch;
+  font-size: var(--ep-action);
+  line-height: 1.52;
+  white-space: pre-wrap;
+  padding-bottom: 2em;
+}
+.episode-all {
+  margin-top: var(--ep-gap);
+}
+
+@media (hover: hover) {
+  .episode-link:hover img {
+    transform: rotate(-4deg);
+  }
+  .episode-link:hover .episode-arrow {
+    transform: translate(12%, -12%);
+  }
+  .episode-play:hover {
+    transform: scale(1.09);
+  }
+  .episode-filters button[aria-pressed='false']:hover::after {
+    transform: scaleX(0.5);
+  }
+  .episode-empty button:hover,
+  .episode-all:hover,
+  .episode-neighbor:hover,
+  .episode-nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+@media (max-width: 44rem) {
+  .episode-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  .episode-heading h1 {
+    font-size: clamp(3.55rem, 17vw, 6.25rem);
+  }
+  .episode-search {
+    width: 100%;
+  }
+  .episode-filters {
+    column-gap: 5vw;
+    margin-bottom: 1.375rem;
+  }
+  .episode-row {
+    --ep-icon-gap: 0px;
+    --ep-cover: clamp(3.3rem, 16.5vw, 5rem);
+  }
+  .episode-link {
+    gap: 3.4vw;
+    min-height: 7.25rem;
+    padding-right: calc(var(--ep-play) + 0.625rem);
+  }
+  .episode-link h2 {
+    font-size: clamp(1.125rem, 5.45vw, 1.6rem);
+  }
+  .episode-row[data-playable='true'] .episode-arrow {
+    display: none;
+  }
+  .episode-row[data-playable='false'] .episode-link {
+    grid-template-columns: var(--ep-cover) minmax(0, 1fr);
+    row-gap: 0.38rem;
+    padding-right: 2.5rem;
+  }
+  .episode-row[data-playable='false'] img {
+    grid-row: 1 / 3;
+  }
+  .episode-date {
+    align-self: start;
+    font-size: clamp(1.125rem, 4.9vw, 1.5rem);
+  }
+  .episode-feature,
+  .episode-story {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .episode-feature {
+    grid-template-areas: 'nav' 'art' 'name' 'controls';
+    grid-template-rows: auto;
+    padding-block: 0.5rem 2rem;
+    row-gap: 1.45rem;
+  }
+  .episode-art {
+    width: min(58vw, 17rem);
+    justify-self: center;
+  }
+  .episode-feature h1 {
+    font-size: 12vw;
+    margin-block: 0.45rem;
+  }
+  .episode-feature h1[data-long='true'] {
+    font-size: 10vw;
+  }
+  .episode-announcement {
+    margin-block: 0.45rem;
+  }
+  .episode-announcement h1 {
+    margin-block: 0;
+  }
+  .episode-announcement p {
+    font-size: 8.6vw;
+  }
+  .episode-feature em {
+    font-size: 14.5vw;
+  }
+  .episode-feature em[data-long='true'] {
+    font-size: 11.5vw;
+  }
+  .episode-story {
+    grid-template-areas: 'label' 'intro' 'meta';
+  }
+  .episode-story dl {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .episode-archive {
+    --ep-shift: none;
+  }
+  .episode-link:hover img,
+  .episode-link:hover .episode-arrow,
+  .episode-play:hover {
+    transform: none;
+  }
+}
