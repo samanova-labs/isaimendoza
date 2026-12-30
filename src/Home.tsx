@@ -287,8 +287,8 @@ export function Footer({ contact: write }: { contact: () => void }) {
           <nav aria-label="Redes personales de Isaí">
             {contact.profiles.map(([label, url]) => (
               <a href={url} key={url} rel="noopener noreferrer" target="_blank">
+                <SocialLogo name={label} />
                 {label}
-                <Arrow size={17} angle={-45} />
               </a>
             ))}
           </nav>
@@ -298,5 +298,25 @@ export function Footer({ contact: write }: { contact: () => void }) {
         </div>
       </div>
     </footer>
+  )
+}
+
+// Marcas de Simple Icons (CC0), integradas para evitar peticiones externas.
+const socialMarks: Record<string, string> = {
+  LinkedIn: 'M20.4 20.5H17v-5.6c0-1.3 0-3-1.9-3s-2 1.4-2 2.9v5.7H9.3V9h3.4v1.6c.5-1 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.5zM5.3 7.4a2.05 2.05 0 1 1 0-4.1 2.05 2.05 0 0 1 0 4.1M7.1 20.5H3.55V9H7.1zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0Z',
+  Instagram: 'M7 0h10q7 0 7 7v10q0 7-7 7H7q-7 0-7-7V7q0-7 7-7Zm0 2.2q-4.8 0-4.8 4.8v10q0 4.8 4.8 4.8h10q4.8 0 4.8-4.8V7q0-4.8-4.8-4.8ZM12 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8m6.4-3.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88',
+  Facebook: 'M9.1 23.7v-8H6.6V12h2.5v-1.5q-.1-6 5.9-6h1.4l1.2.3V8h-1.4q-1 0-1.7.3l-.7.6q-.3.6-.3 1.7V12h3.9l-.4 2.1-.3 1.6h-3.2V24a12 12 0 1 0-4.4-.3',
+  YouTube: 'M23.5 6.2A3 3 0 0 0 21.4 4c-1.9-.5-9.4-.5-9.4-.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.3C0 8 0 12 0 12s0 4 .5 5.8A3 3 0 0 0 2.6 20c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2c.5-2 .5-5.9.5-5.9s0-4-.5-5.8M9.5 15.6V8.4l6.3 3.6Z',
+}
+
+function SocialLogo({ name }: { name: string }) {
+  const mark = socialMarks[name]
+  if (!mark) return null
+  const size = name === 'YouTube' ? '1.6em' : '1.32em'
+  return (
+    <svg className="social-logo" viewBox="0 0 24 24" aria-hidden="true" fill="#fff"
+      style={{ width: size, height: size, flex: 'none', marginRight: '.18em' }}>
+      <path fillRule="evenodd" d={mark} />
+    </svg>
   )
 }
