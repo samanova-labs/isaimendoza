@@ -196,6 +196,7 @@
 .episode-empty button,
 .episode-nav a,
 .episode-neighbor,
+.episode-intro-link,
 .episode-all {
   display: inline-flex;
   align-items: center;
@@ -206,6 +207,17 @@
   letter-spacing: -0.015em;
 }
 
+.episode-intro-link {
+  margin-top: 1em;
+  font-size: clamp(0.95rem, 1.2vw, 1.375rem);
+  border-bottom: var(--ep-line);
+}
+.episode-intro-link svg {
+  transition: translate var(--ep-shift);
+}
+.episode-intro-link:hover svg {
+  translate: 2px -2px;
+}
 .episode-empty button {
   margin-top: 0.75em;
 }

@@ -48,7 +48,7 @@ export const contact = {
 }
 
 // Los enlaces vacíos no generan controles visibles.
-export const youtube = { introId: '', channel: '' }
+export const youtube = { introId: 'SVygQV27BC8', introDuration: '1:19', channel: '' }
 export const newsletter = {
   name: 'Agronegocios y Entorno Rural',
   url: 'https://www.linkedin.com/newsletters/agronegocios-y-entorno-rural-7054982885497323520/',

@@ -378,11 +378,3 @@ dialog small {
   font-size: 0.96rem;
   overflow-wrap: anywhere;
 }
-.video-panel {
-  width: min(94vw, 1060px);
-}
-.video-panel iframe {
-  aspect-ratio: 16/9;
-  width: 100%;
-  background: var(--plum);
-}

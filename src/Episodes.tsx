@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { episodes, type Episode } from './content'
+import { episodes, youtube, type Episode } from './content'
 import { type Player, Transport } from './Player'
 import { Arrow, Grain, Search } from './Icons'
 import './episodes.css'
@@ -42,6 +42,15 @@ const catalog = episodes.map((episode) => ({
       .join(' '),
   ),
 }))
+
+function IntroLink() {
+  if (!youtube.introId) return null
+  return (
+    <a className="episode-intro-link" href="/#presentacion">
+      Presentación del podcast · {youtube.introDuration} <Arrow angle={-45} size={19} />
+    </a>
+  )
+}
 
 function EpisodeRow({ episode, player }: { episode: Episode; player: Player }) {
   const playing = player.playing && player.episode.slug === episode.slug
@@ -155,6 +164,7 @@ export function Archive({ search, player }: { search: boolean; player: Player })
           </button>
         </div>
       )}
+      {!topic && !words.length && <IntroLink />}
     </section>
   )
 }
@@ -235,6 +245,7 @@ export function EpisodePage({ episode, player }: { episode: Episode; player: Pla
             <div className="episode-announcement">
               <h1>{episode.title}</h1>
               <p className="editorial">{episode.date}</p>
+              <IntroLink />
             </div>
             {neighbor && (
               <a className="episode-neighbor" href={'/episodios/' + neighbor.slug + '/'}>

@@ -2,13 +2,13 @@ import { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig, motion } from 'motion/react'
 import './styles.css'
-import { episodes, contact, navigation, youtube, courses } from './content'
+import { episodes, contact, navigation, courses } from './content'
 import { Arrow, Search } from './Icons'
 import { usePlayer, MiniPlayer } from './Player'
 import { Home, Footer } from './Home'
 import { Archive, EpisodePage } from './Episodes'
 
-type Panel = 'menu' | 'contact' | 'video' | 'training'
+type Panel = 'menu' | 'contact' | 'training'
 const episodesPath = '/episodios'
 const here = () => location.pathname + location.search + location.hash
 function Header({ page, panel }: { page: string; panel: (p: Panel) => void }) {
@@ -154,26 +154,6 @@ function Dialog({ mode, close }: { mode: Panel; close: () => void }) {
             ))}
           </>
         )}
-        {mode === 'video' && youtube.introId && (
-          <>
-            <h2 id="panel-heading">A campo abierto con Isaí</h2>
-            <iframe
-              src={'https://www.youtube-nocookie.com/embed/' + youtube.introId}
-              title="Video de presentación de A campo abierto con Isaí"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-            <a
-              href={'https://www.youtube.com/watch?v=' + youtube.introId}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="dialog-link"
-            >
-              Ver en YouTube <Arrow angle={-45} />
-            </a>
-          </>
-        )}
         {(mode === 'contact' || mode === 'training') && (
           <>
             <h2 id="panel-heading">{training ? 'Próximas fechas' : 'Escríbenos'}</h2>
@@ -275,9 +255,10 @@ function App() {
     }
     if (target && target.id !== 'inicio') target.focus({ preventScroll: true })
     else document.getElementById('inicio')?.focus({ preventScroll: true })
-    const dest = target ?? 0
+    // El enlace compartido conserva el título y las portadas junto al reproductor.
+    const dest = target?.id === 'presentacion' ? document.getElementById('episodios')! : target ?? 0
     if (scroll.current) scroll.current(dest, !target)
-    else window.scrollTo(0, target ? target.getBoundingClientRect().top + scrollY : 0)
+    else window.scrollTo(0, dest ? dest.getBoundingClientRect().top + scrollY : 0)
   }
   useLayoutEffect(() => {
     document.title =
@@ -326,9 +307,14 @@ function App() {
           <Home
             player={p}
             ask={() => open('training')}
-            present={() => {
-              if (p.playing) p.toggle(p.episode)
-              open('video')
+            reveal={(target) => {
+              const box = target.getBoundingClientRect()
+              if (box.top >= 80 && box.bottom <= innerHeight - 16) return
+              const sectionTop = target.closest('section')!.getBoundingClientRect().top
+              const center = box.top - Math.max(0, (innerHeight - box.height) / 2)
+              const top = scrollY + Math.max(sectionTop, center)
+              if (scroll.current) scroll.current(top)
+              else window.scrollTo(0, top)
             }}
           />
         ) : page === '/episodios' ? (

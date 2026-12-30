@@ -178,6 +178,7 @@ export default function Hero({ player: p, present }: { player: Player; present: 
             onClick={() => (p.url(ep) ? p.toggle(ep) : present())}
             className="hero-play"
             type="button"
+            aria-controls={p.url(ep) ? undefined : 'presentacion'}
             aria-label={open ? action + ' ' + ep.title : undefined}
           >
             <span className="hero-kernel">
@@ -185,7 +186,7 @@ export default function Hero({ player: p, present }: { player: Player; present: 
             </span>
             {!open && (
               <span className="now">
-                <span className="eyebrow">{p.url(ep) ? action : 'Conoce el podcast'}</span>
+                <span className="eyebrow">{p.url(ep) ? action : 'Conoce el podcast · ' + youtube.introDuration}</span>
                 <strong>{p.url(ep) ? ep.title : 'Ver presentación'}</strong>
               </span>
             )}
