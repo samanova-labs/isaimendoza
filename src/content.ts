@@ -38,6 +38,7 @@ export const contact = {
     ['LinkedIn', 'https://www.linkedin.com/in/isai-mendoza-martinez-a31a12a4/'],
     ['Instagram', 'https://www.instagram.com/isai_mendoza27agro/'],
     ['Facebook', 'https://www.facebook.com/isai.mendoza.33'],
+    ['YouTube', 'https://www.youtube.com/@ACampoAbierto.IsaiMendoza'],
   ],
   reasons: [
     ['Pregunta para el podcast', '¿Qué te gustaría que Isaí preguntara en el podcast?'],
