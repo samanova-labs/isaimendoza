@@ -23,11 +23,24 @@ export function smoothPage() {
     const dialog = new MutationObserver(sync)
     dialog.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] })
     sync()
+    // Recalcula el inicio del retrato y las ilustraciones cuando termina
+    // el cambio de tamaño del reproductor, también al volver del archivo.
+    let refresh: number
+    const layout = new ResizeObserver(() => {
+      clearTimeout(refresh)
+      refresh = window.setTimeout(() => {
+        scroll.resize()
+        ScrollTrigger.refresh()
+      }, 120)
+    })
+    layout.observe(document.getElementById('contenido')!)
     scroll.on('scroll', ScrollTrigger.update)
     gsap.ticker.add(tick)
     return () => {
       smooth = undefined
       dialog.disconnect()
+      layout.disconnect()
+      clearTimeout(refresh)
       gsap.ticker.remove(tick)
       scroll.destroy()
     }

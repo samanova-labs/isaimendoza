@@ -39,11 +39,9 @@ function Header({ page, panel }: { page: string; panel: (p: Panel) => void }) {
             -1,
           )
       // La navegación nunca debe ocultar el inicio de la sección elegida.
-      const destination = document.activeElement
+      const destination = document.activeElement?.closest('section, #isai')
       if (
         destination &&
-        destination.id &&
-        destination.matches('section, #isai') &&
         Math.abs(destination.getBoundingClientRect().top) < 2
       )
         el.removeAttribute('data-visible')
@@ -247,6 +245,13 @@ function App() {
   }, [])
   function position() {
     const target = document.getElementById(location.hash.slice(1))
+    // Medir las secciones siguientes con el video ya recogido al salir por el menú.
+    if (target && !target.closest('#episodios')) {
+      document.getElementById('episodios')?.getAnimations().forEach((animation) => {
+        if (animation instanceof CSSTransition && animation.transitionProperty === '--intro-progress')
+          animation.finish()
+      })
+    }
     if (searching && !location.hash) {
       if (scroll.current) scroll.current(0, true)
       else window.scrollTo(0, 0)
@@ -308,11 +313,16 @@ function App() {
             player={p}
             ask={() => open('training')}
             reveal={(target) => {
+              document.querySelector('.mast')?.removeAttribute('data-visible')
               const box = target.getBoundingClientRect()
-              if (box.top >= 80 && box.bottom <= innerHeight - 16) return
-              const sectionTop = target.closest('section')!.getBoundingClientRect().top
-              const center = box.top - Math.max(0, (innerHeight - box.height) / 2)
-              const top = scrollY + Math.max(sectionTop, center)
+              const shelf = target.closest('section')!.getBoundingClientRect()
+              const desktop = matchMedia('(min-width: 901px)').matches
+              // En escritorio el encabezado y las dos portadas enmarcan el video.
+              // En horizontal en celular centramos solamente el reproductor.
+              const height = Math.min(innerHeight, innerWidth * 9 / 16 + 76)
+              if (!desktop && box.top >= 76 && box.top + height <= innerHeight - 16) return
+              const center = box.top - (innerHeight - height) / 2
+              const top = scrollY + (desktop ? shelf.top : Math.max(shelf.top, center))
               if (scroll.current) scroll.current(top)
               else window.scrollTo(0, top)
             }}

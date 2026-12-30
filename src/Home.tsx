@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Arrow, Grain, kernel } from './Icons'
 import { episodes, contact, youtube } from './content'
 import type { Player } from './Player'
@@ -7,6 +7,24 @@ import { Decision } from './Decision'
 import { Articles, Academy } from './Editorial'
 import './home.css'
 import './portrait.css'
+
+function IntroCover() {
+  return (
+    <span className="intro-still" aria-hidden="true">
+      <img className="intro-portrait" src="/fotos/58-1200.webp" srcSet={photoSet(58)}
+        sizes="(max-width: 900px) 125vw, 57vw" width="1200" height="1800"
+        alt="" loading="lazy" />
+      <svg className="intro-furrows" viewBox="0 0 640 360" aria-hidden="true">
+        <path d="M0 0H128C216 0 299 70 299 180S216 360 128 360H0Z" fill="var(--plum)" />
+        {[0,1,2,3,4].map(i => (
+          <path key={i} d={`M-10 ${102-i*26} H130 a${83+i*26} ${78+i*26} 0 0 1 0 ${156+i*52} H-10`}
+            fill="none" stroke="var(--chile)" strokeWidth="11" />
+        ))}
+      </svg>
+      <span className="intro-grain"><Grain /></span>
+    </span>
+  )
+}
 
 type IntroProps = { active: boolean; present: () => void; stop: () => void }
 function Introduction({ active, present, stop }: IntroProps) {
@@ -24,7 +42,9 @@ function Introduction({ active, present, stop }: IntroProps) {
       {active ? (
         <>
           <div className="intro-screen">
+            <IntroCover />
             <iframe
+              onLoad={(event) => event.currentTarget.classList.add('ready')}
               src={`https://www.youtube-nocookie.com/embed/${youtube.introId}?autoplay=1&playsinline=1&rel=0`}
               title="Video de presentación de A campo abierto con Isaí"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -47,19 +67,7 @@ function Introduction({ active, present, stop }: IntroProps) {
       ) : (
         <button className="intro-poster" type="button" onClick={present}>
           <span className="sr-only">Ver </span>
-          <span className="intro-screen">
-            <img className="intro-portrait" src="/fotos/58-1200.webp" srcSet={photoSet(58)}
-              sizes="(max-width: 900px) 125vw, 57vw" width="1200" height="1800"
-              alt="" loading="lazy" />
-            <svg className="intro-furrows" viewBox="0 0 640 360" aria-hidden="true">
-              <path d="M0 0H128C216 0 299 70 299 180S216 360 128 360H0Z" fill="var(--plum)" />
-              {[0,1,2,3,4].map(i => (
-                <path key={i} d={`M-10 ${102-i*26} H130 a${83+i*26} ${78+i*26} 0 0 1 0 ${156+i*52} H-10`}
-                  fill="none" stroke="var(--chile)" strokeWidth="11" />
-              ))}
-            </svg>
-            <span className="intro-grain"><Grain /></span>
-          </span>
+          <span className="intro-screen"><IntroCover /></span>
           <span className="intro-caption">
             <span className="jacket-meta">
               <small className="eyebrow">Presentación · {youtube.introDuration}</small>
@@ -98,7 +106,7 @@ function Shelf({ player: p, ...intro }: IntroProps & { player: Player }) {
           Ver todos <Arrow />
         </a>
       </div>
-      <div className="broadcasts" data-covers={covers.length}>
+      <div className="broadcasts" data-covers={covers.length} data-viewing={intro.active || undefined}>
         {youtube.introId && <Introduction {...intro} />}
         <div className="shelf-arrows" hidden={covers.length < 2}>
           <h3>
@@ -294,15 +302,15 @@ export function Home({ player, reveal, ask }: {
   useEffect(() => {
     if (player.playing) show(false)
   }, [player.playing])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (location.hash !== '#presentacion' && location.hash !== '#episodios') show(false)
   }, [location.hash])
   function present() {
     const target = document.getElementById('presentacion')
     if (!target) return
     if (player.playing) player.toggle(player.episode)
-    show(true)
     target.focus({ preventScroll: true })
+    show(true)
     reveal(target)
   }
   function stop() {
