@@ -36,6 +36,7 @@ const policy = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
+  "script-src 'self' https://www.youtube.com",
   "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "base-uri 'none'",
