@@ -1,90 +1,64 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
-let smooth: Lenis | undefined
+
+let navigation: gsap.core.Tween | undefined
+function interrupt() {
+  navigation?.kill()
+  navigation = undefined
+}
+
 export function smoothPage() {
   const mm = gsap.matchMedia()
   mm.add('(prefers-reduced-motion: no-preference)', () => {
-    const scroll = new Lenis({
-      lerp: 0.135,
-      smoothWheel: true,
-      overscroll: false,
-      prevent: (el) => el.tagName === 'DIALOG' || el.tagName === 'TEXTAREA',
-    })
-    smooth = scroll
-    const tick = (t: number) => scroll.raf(t * 1000)
-    const sync = () => {
-      if (document.querySelector('dialog[open]')) {
-        if (!scroll.isStopped) scroll.stop()
-      } else if (scroll.isStopped) scroll.start()
-    }
-    const dialog = new MutationObserver(sync)
-    dialog.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] })
-    sync()
-    // Recalcula el inicio del retrato y las ilustraciones cuando termina
-    // el cambio de tamaño del reproductor, también al volver del archivo.
+    // La rueda y el tacto conservan su respuesta nativa. Cualquier gesto
+    // durante un salto del menú devuelve el control de inmediato.
+    const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    for (const event of inputs)
+      window.addEventListener(event, interrupt, { passive: true, capture: true })
+
+    // Una sola medición al terminar de abrir o cerrar el video o un artículo.
     let refresh: number
     const layout = new ResizeObserver(() => {
       clearTimeout(refresh)
-      refresh = window.setTimeout(() => {
-        scroll.resize()
-        ScrollTrigger.refresh()
-      }, 120)
+      refresh = window.setTimeout(() => ScrollTrigger.refresh(), 80)
     })
     layout.observe(document.getElementById('contenido')!)
-    scroll.on('scroll', ScrollTrigger.update)
-    gsap.ticker.add(tick)
     return () => {
-      smooth = undefined
-      dialog.disconnect()
+      interrupt()
+      for (const event of inputs) window.removeEventListener(event, interrupt, true)
       layout.disconnect()
       clearTimeout(refresh)
-      gsap.ticker.remove(tick)
-      scroll.destroy()
     }
   })
   return () => mm.revert()
 }
+
 export function scrollToSection(target: HTMLElement | number, immediate = false) {
-  if (!smooth) {
-    window.scrollTo(
-      0,
-      typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY,
-    )
+  interrupt()
+  const from = window.scrollY
+  const top = typeof target === 'number' ? target : target.getBoundingClientRect().top + from
+  const root = document.documentElement
+  const to = Math.max(0, Math.min(top, root.scrollHeight - root.clientHeight))
+  const distance = to - from
+  if (immediate || Math.abs(distance) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo(0, to)
     return
   }
-  // Al volver del archivo, la portada es más alta que la página anterior.
-  // Actualiza el límite antes de calcular el destino de los enlaces del menú.
-  smooth.resize()
-  if (typeof target === 'number' || target.id !== 'isai' || immediate) {
-    smooth.scrollTo(target, { immediate, force: true, duration: 0.92 })
-    return
-  }
-  // Llegar a los perfiles y recorrerlos son dos gestos distintos.
-  // Reservamos la mayor parte del tiempo para el diálogo. Se puede
-  // interrumpir en cualquier punto con el trackpad, la rueda o el tacto.
-  const remaining = target.getBoundingClientRect().top
-  const stage = Math.max(0, target.closest('.host')!.getBoundingClientRect().top)
-  const start = remaining > 0 ? Math.min(1, stage / remaining) : 0
-  const take = start > 0 ? 0.24 : 0
-  const duration =
-    remaining < 0
-      ? 0.9
-      : start > 0
-        ? 4.8
-        : Math.max(0.8, (2.8 * remaining) / Math.max(target.offsetTop, 1))
-  smooth.scrollTo(target, {
-    force: true,
-    duration,
-    easing: (t) => {
-      if (t < take) return start * (0.5 - 0.5 * Math.cos((Math.PI * t) / take))
-      const u = (t - take) / (1 - take)
-      // Una pausa suave con Isaí entre los dos perfiles.
-      const ease = (x: number) => x * x * (3 - 2 * x)
-      const progress = u < 0.5 ? 0.5 * ease(u * 2) : 0.5 + 0.5 * ease((u - 0.5) * 2)
-      return start + (1 - start) * progress
+
+  // El retrato conserva un cierre más pausado que el resto de los enlaces,
+  // en una sola curva continua y sin detenerse entre los perfiles.
+  const portrait = typeof target !== 'number' && target.id === 'isai' && distance > 0
+  const screens = Math.abs(distance) / Math.max(1, innerHeight)
+  const position = { y: from }
+  navigation = gsap.to(position, {
+    y: to,
+    duration: portrait ? Math.min(0.98, 0.46 + screens * 0.2) : Math.min(0.52, 0.33 + screens * 0.07),
+    ease: portrait ? 'power1.out' : 'power1.inOut',
+    onUpdate: () => window.scrollTo(0, position.y),
+    onComplete: () => {
+      navigation = undefined
     },
   })
 }
@@ -168,7 +142,7 @@ export function hostAnimation(scope: HTMLElement) {
           start: 'top top',
           endTrigger: one('.host-anchor'),
           end: 'top top',
-          scrub: 0.52,
+          scrub: 0.12,
           invalidateOnRefresh: true,
           onRefreshInit: measure,
           onRefresh: () => {
@@ -236,7 +210,7 @@ export function printMotion(scope: HTMLDivElement) {
           start: 'top 96%',
           end: 'center 66%',
           onRefresh: () => syncPen?.(),
-          scrub: 0.6,
+          scrub: 0.16,
           invalidateOnRefresh: true,
         },
         defaults: { ease: 'power1.out' },
@@ -268,11 +242,7 @@ export function printMotion(scope: HTMLDivElement) {
             { scaleX: 0.04, transformOrigin: 'left center', duration: 0.74 },
             0.22,
           )
-        const refresh = () => ScrollTrigger.refresh()
-        const articles = scope.closest('.articles')!
-        articles.addEventListener('toggle', refresh, true)
         return () => {
-          articles.removeEventListener('toggle', refresh, true)
           nib.setAttribute('transform', 'translate(191 491)')
           path.style.removeProperty('stroke-dashoffset')
         }

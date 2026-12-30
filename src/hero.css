@@ -3,7 +3,7 @@
   isolation: isolate;
   overflow: hidden;
   background: var(--plum);
-  transition: background-color 0.75s;
+  transition: background-color 0.34s;
 }
 .scene {
   height: 56.25vw;
@@ -30,7 +30,7 @@
   top: -18.48%;
   left: -1.25%;
   transform-origin: 0 0;
-  transition: transform var(--scene) var(--ease);
+  transition: transform 0.52s var(--ease);
 }
 .negative {
   clip-path: url(#isai-cut);
@@ -44,8 +44,8 @@
 .kernels,
 .furrows {
   transition:
-    opacity var(--medium) var(--ease) 0.39s,
-    transform var(--medium) var(--ease) 0.39s;
+    opacity 0.23s var(--ease) 0.14s,
+    transform 0.32s var(--ease) 0.14s;
 }
 .furrows {
   position: absolute;
@@ -66,25 +66,11 @@
   transform-origin: center;
   transform-box: fill-box;
 }
-.kernels g path {
-  animation: pulse 0.51s 0.5s ease-in-out 2 alternate;
-}
-.kernels g:nth-child(2) path {
-  animation-delay: 0.61s;
-}
-.kernels g:nth-child(3) path {
-  animation-delay: 0.74s;
-}
-@keyframes pulse {
-  to {
-    transform: scale(1.16) rotate(12deg);
-  }
-}
 .iris {
   transform-box: view-box;
   transform-origin: 0 0;
   transform: translate(0.508px, 0.48px) scale(0.0001);
-  transition: transform 0.68s cubic-bezier(0.38, 0, 0.35, 1);
+  transition: transform 0.4s cubic-bezier(0.38, 0, 0.35, 1);
 }
 .in-studio .camera {
   transform: translate(11.73%, 11.62%) scale(0.61652);
@@ -95,7 +81,7 @@
 .in-studio :is(.paper-cut, .kernels, .furrows) {
   opacity: 0;
   transition-delay: 0s;
-  transition-duration: 0.23s;
+  transition-duration: 0.15s;
 }
 .in-studio .furrows {
   transform: translateX(7%);
@@ -114,7 +100,7 @@
 }
 .waves path {
   transform-origin: center;
-  animation: speaking 0.92s ease-in-out 4;
+  animation: speaking 0.68s ease-in-out 4;
 }
 @keyframes speaking {
   0%,
@@ -170,8 +156,8 @@
 .byline,
 .poster-title {
   transition:
-    opacity 0.28s 0.58s,
-    transform 0.5s var(--ease) 0.46s;
+    opacity 0.18s 0.16s,
+    transform 0.28s var(--ease) 0.13s;
 }
 .in-studio :is(.byline, .poster-title) {
   opacity: 0;
@@ -179,9 +165,56 @@
   pointer-events: none;
   transform: translateY(-12px);
   transition:
-    opacity 0.25s,
-    transform 0.27s,
-    visibility 0s 0.27s;
+    opacity 0.14s,
+    transform 0.16s,
+    visibility 0s 0.16s;
+}
+/* El texto y la foto llegan completos. El gesto va del subrayado a los granos. */
+@media (prefers-reduced-motion: no-preference) {
+  .poster-title em svg {
+    transform-origin: left center;
+    animation: hero-stroke 0.36s var(--ease) backwards;
+  }
+  .portrait .kernels g path {
+    animation: hero-seed 0.34s 0.1s cubic-bezier(0.25, 1.45, 0.44, 1) backwards;
+  }
+  .portrait .kernels g:nth-child(2) path {
+    animation-delay: 0.16s;
+  }
+  .portrait .kernels g:nth-child(3) path {
+    animation-delay: 0.22s;
+  }
+  .byline img {
+    transform-origin: 75% 70%;
+    animation: hero-sign 0.38s var(--ease);
+  }
+  .studio-title {
+    animation: hero-in 0.25s 0.13s var(--ease) backwards;
+  }
+  .deck-controls {
+    animation: hero-in 0.2s var(--ease);
+  }
+}
+@keyframes hero-stroke {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hero-seed {
+  from {
+    transform: scale(0.15) rotate(-32deg);
+  }
+}
+@keyframes hero-sign {
+  from {
+    transform: rotate(-5deg) translateX(-5%);
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 .studio-title {
   font-size: 9.1vw;

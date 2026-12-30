@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MotionConfig, motion } from 'motion/react'
 import './styles.css'
 import { episodes, contact, navigation, courses } from './content'
 import { Arrow, Search } from './Icons'
@@ -18,19 +17,12 @@ function Header({ page, panel }: { page: string; panel: (p: Panel) => void }) {
     const el = mast.current!
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a[href^="/#"]'))
     const sections = links.map((a) => document.querySelector(a.hash === '#isai' ? '#voces' : a.hash))
+    // Todas las lecturas de posición preceden a los cambios de estilo.
     let prev = window.scrollY
     let active = -1
     function update() {
       const y = Math.max(0, window.scrollY)
       const away = y > innerHeight * 0.68
-      el.toggleAttribute('data-floating', away)
-      if (!away || y > prev + 16) {
-        el.removeAttribute('data-visible')
-        prev = y
-      } else if (y < prev - 16) {
-        el.toggleAttribute('data-visible', true)
-        prev = y
-      }
       const n = !away
         ? -1
         : sections.reduce(
@@ -40,11 +32,15 @@ function Header({ page, panel }: { page: string; panel: (p: Panel) => void }) {
           )
       // La navegación nunca debe ocultar el inicio de la sección elegida.
       const destination = document.activeElement?.closest('section, #isai')
-      if (
-        destination &&
-        Math.abs(destination.getBoundingClientRect().top) < 2
-      )
+      const landed = destination && Math.abs(destination.getBoundingClientRect().top) < 2
+      el.toggleAttribute('data-floating', away)
+      if (!away || landed || y > prev + 12) {
         el.removeAttribute('data-visible')
+        prev = y
+      } else if (y < prev - 12) {
+        el.toggleAttribute('data-visible', true)
+        prev = y
+      }
       if (n !== active) {
         links[active]?.removeAttribute('aria-current')
         links[n]?.setAttribute('aria-current', 'location')
@@ -140,7 +136,7 @@ function Dialog({ mode, close }: { mode: Panel; close: () => void }) {
           </svg>
         </button>
       </div>
-      <motion.div key={mode} initial={{ y: 10 }} animate={{ y: 0 }} transition={{ duration: 0.24 }}>
+      <div className="panel-body" key={mode}>
         {mode === 'menu' && (
           <>
             <h2 id="panel-heading">Menú</h2>
@@ -215,7 +211,7 @@ function Dialog({ mode, close }: { mode: Panel; close: () => void }) {
             </a>
           </>
         )}
-      </motion.div>
+      </div>
     </dialog>
   )
 }
@@ -351,8 +347,4 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(
-  <MotionConfig reducedMotion="user">
-    <App />
-  </MotionConfig>,
-)
+createRoot(document.getElementById('root')!).render(<App />)

@@ -1,5 +1,4 @@
 import { memo } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
 import { type Player, Controls, Progress } from './Player'
 import { Grain, Waves, Arrow, kernel } from './Icons'
 import { episodes, youtube } from './content'
@@ -98,7 +97,6 @@ export default function Hero({ player: p, present }: { player: Player; present: 
   const open = p.playing
   const ep = p.started ? p.episode : (episodes.find((e) => p.url(e)) ?? episodes[0])
   const upcoming = episodes.find((e) => e.status === 'upcoming')
-  const reduced = useReducedMotion()
   const action = open ? 'Pausar' : p.started ? 'Continuar episodio' : 'Reproducir el último episodio'
   return (
     <section className={'hero' + (open ? ' in-studio' : '')} aria-label="A campo abierto con Isaí">
@@ -125,14 +123,7 @@ export default function Hero({ player: p, present }: { player: Player; present: 
           <img src="/marca/con-isai.svg" alt="con Isaí" width="275" height="202" />
         </a>
         {open && (
-          <motion.h2
-            className="studio-title"
-            key={ep.slug}
-            initial={reduced ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.34 }}
-            data-long={!ep.studioLines}
-          >
+          <h2 className="studio-title" key={ep.slug} data-long={!ep.studioLines}>
             {ep.studioLines ? (
               <>
                 <span className="title-wide">
@@ -149,7 +140,7 @@ export default function Hero({ player: p, present }: { player: Player; present: 
                 {ep.lines[0]} <em>{ep.lines[1]}</em>
               </>
             )}
-          </motion.h2>
+          </h2>
         )}
       </div>
       <div className="deck" data-deck="">
@@ -193,19 +184,14 @@ export default function Hero({ player: p, present }: { player: Player; present: 
           </button>
         )}
         {open && (
-          <motion.div
-            className="deck-controls"
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.35, delay: 0.26 }}
-          >
+          <div className="deck-controls">
             <Progress player={p} episode={ep} />
             <Controls player={p} episode={ep} />
             <a href={'/episodios/' + ep.slug} className="to-episode" aria-label="Ver episodio">
               <span>Ver episodio</span>
               <Arrow />
             </a>
-          </motion.div>
+          </div>
         )}
       </div>
     </section>

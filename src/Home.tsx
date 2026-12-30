@@ -1,85 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Arrow, Grain, kernel } from './Icons'
 import { episodes, contact, youtube } from './content'
 import type { Player } from './Player'
 import Hero, { photoSet, Seeds } from './Hero'
 import { Decision } from './Decision'
 import { Articles, Academy } from './Editorial'
+import { Introduction, type IntroProps } from './Intro'
 import './home.css'
 import './portrait.css'
-
-function IntroCover() {
-  return (
-    <span className="intro-still" aria-hidden="true">
-      <img className="intro-portrait" src="/fotos/58-1200.webp" srcSet={photoSet(58)}
-        sizes="(max-width: 900px) 125vw, 57vw" width="1200" height="1800"
-        alt="" loading="lazy" />
-      <svg className="intro-furrows" viewBox="0 0 640 360" aria-hidden="true">
-        <path d="M0 0H128C216 0 299 70 299 180S216 360 128 360H0Z" fill="var(--plum)" />
-        {[0,1,2,3,4].map(i => (
-          <path key={i} d={`M-10 ${102-i*26} H130 a${83+i*26} ${78+i*26} 0 0 1 0 ${156+i*52} H-10`}
-            fill="none" stroke="var(--chile)" strokeWidth="11" />
-        ))}
-      </svg>
-      <span className="intro-grain"><Grain /></span>
-    </span>
-  )
-}
-
-type IntroProps = { active: boolean; present: () => void; stop: () => void }
-function Introduction({ active, present, stop }: IntroProps) {
-  return (
-    <div
-      id="presentacion"
-      className="intro-film"
-      tabIndex={-1}
-      role="group"
-      aria-label="Presentación de A campo abierto con Isaí"
-      onKeyDown={(event) => {
-        if (active && event.key === 'Escape') stop()
-      }}
-    >
-      {active ? (
-        <>
-          <div className="intro-screen">
-            <IntroCover />
-            <iframe
-              onLoad={(event) => event.currentTarget.classList.add('ready')}
-              src={`https://www.youtube-nocookie.com/embed/${youtube.introId}?autoplay=1&playsinline=1&rel=0`}
-              title="Video de presentación de A campo abierto con Isaí"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-          </div>
-          <div className="intro-controls">
-            <a href={'https://youtu.be/' + youtube.introId} target="_blank" rel="noopener noreferrer">
-              Ver en YouTube <Arrow angle={-45} size={18} />
-            </a>
-            <button type="button" onClick={stop}>
-              Cerrar video
-              <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
-                <path d="M2 2L16 16M2 16L16 2" stroke="currentColor" strokeWidth="2" />
-              </svg>
-            </button>
-          </div>
-        </>
-      ) : (
-        <button className="intro-poster" type="button" onClick={present}>
-          <span className="sr-only">Ver </span>
-          <span className="intro-screen"><IntroCover /></span>
-          <span className="intro-caption">
-            <span className="jacket-meta">
-              <small className="eyebrow">Presentación · {youtube.introDuration}</small>
-              A campo abierto con Isaí
-            </span>
-            <Arrow angle={-45} size={25} />
-          </span>
-        </button>
-      )}
-    </div>
-  )
-}
 
 function Shelf({ player: p, ...intro }: IntroProps & { player: Player }) {
   const list = useRef<HTMLUListElement>(null)
@@ -106,7 +34,7 @@ function Shelf({ player: p, ...intro }: IntroProps & { player: Player }) {
           Ver todos <Arrow />
         </a>
       </div>
-      <div className="broadcasts" data-covers={covers.length} data-viewing={intro.active || undefined}>
+      <div className="broadcasts" data-covers={covers.length} data-viewing={intro.mode === 'watch' || undefined}>
         {youtube.introId && <Introduction {...intro} />}
         <div className="shelf-arrows" hidden={covers.length < 2}>
           <h3>
@@ -298,23 +226,28 @@ export function Home({ player, reveal, ask }: {
   reveal: (target: HTMLElement) => void
   ask: () => void
 }) {
-  const [active, show] = useState(false)
+  const [mode, show] = useState<IntroProps['mode']>('idle')
+  const preview = useCallback(() => {
+    show(current => current === 'idle' ? 'preview' : current)
+  }, [])
   useEffect(() => {
-    if (player.playing) show(false)
+    if (player.playing) show('closed')
   }, [player.playing])
   useLayoutEffect(() => {
-    if (location.hash !== '#presentacion' && location.hash !== '#episodios') show(false)
+    if (location.hash !== '#presentacion' && location.hash !== '#episodios') {
+      show(current => current === 'watch' ? 'closed' : current)
+    }
   }, [location.hash])
   function present() {
     const target = document.getElementById('presentacion')
     if (!target) return
     if (player.playing) player.toggle(player.episode)
     target.focus({ preventScroll: true })
-    show(true)
+    show('watch')
     reveal(target)
   }
   function stop() {
-    show(false)
+    show('closed')
     requestAnimationFrame(() => {
       document.querySelector<HTMLButtonElement>('#presentacion button')?.focus({ preventScroll: true })
     })
@@ -322,7 +255,7 @@ export function Home({ player, reveal, ask }: {
   return (
     <>
       <Hero player={player} present={present} />
-      <Shelf player={player} present={present} active={active} stop={stop} />
+      <Shelf player={player} present={present} mode={mode} preview={preview} stop={stop} />
       <Host />
       <Decision />
       <Articles />

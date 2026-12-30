@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
 import { Arrow } from './Icons'
 import { episodes } from './content'
 import './decision.css'
@@ -35,7 +34,6 @@ export function Palm() {
 
 // Un mismo gesto sostiene las dos lecturas. La gota se convierte en moneda.
 function Etching({ ledger }: { ledger: boolean }) {
-  const reduced = useReducedMotion()
   return (
     <svg
       className="etching"
@@ -62,13 +60,7 @@ function Etching({ ledger }: { ledger: boolean }) {
       </g>
       <Palm />
       <g transform="translate(41 3) scale(.88)">
-        <motion.g
-          key={ledger ? 'peso' : 'agua'}
-          initial={reduced ? false : { y: -44, opacity: 0, rotate: ledger ? -12 : 8 }}
-          animate={{ y: 0, opacity: 1, rotate: 0 }}
-          transition={{ duration: 0.62, ease: [0.2, 0.75, 0.15, 1] }}
-          style={{ transformOrigin: '350px 274px' }}
-        >
+        <g key={ledger ? 'peso' : 'agua'} className={ledger ? 'etch-coin' : 'etch-drop'}>
           {ledger ? (
             <g>
               <circle cx="341" cy="276" r="148" fill="var(--plum)" />
@@ -104,7 +96,7 @@ function Etching({ ledger }: { ledger: boolean }) {
             <path d="M174 233Q116 199 112 217Q105 239 174 233M197 185Q165 123 150 141Q135 158 197 185M191 284Q134 287 139 309Q146 323 191 284" />
             <path d="M541 276Q598 285 592 261Q584 242 525 276M518 220Q579 171 554 158Q533 145 503 220M537 331Q572 383 582 359Q587 338 521 331" />
           </g>
-        </motion.g>
+        </g>
       </g>
     </svg>
   )

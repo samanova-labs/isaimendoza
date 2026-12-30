@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'lenis/dist/lenis.css';
 @font-face {
   font-family: 'DM Sans';
   src: url('/tipos/dm.woff2') format('woff2');
@@ -37,9 +36,8 @@
   --unit: clamp(0.25rem, 0.56vw, 0.75rem);
   --gutter: max(1.25rem, 4.445vw);
   --ease: cubic-bezier(0.22, 0.75, 0.16, 1);
-  --fast: 0.24s;
-  --medium: 0.55s;
-  --scene: 1.04s;
+  --fast: 0.17s;
+  --medium: 0.39s;
   --mini: calc(clamp(5rem, 6.6vw, 7.5rem) + env(safe-area-inset-bottom));
   --head-h: clamp(5rem, 7.65vw, 10rem);
   --kernel: polygon(
@@ -337,6 +335,20 @@ dialog small {
   :root {
     --head-h: 4.25rem;
     --gutter: max(18px, 5.1vw);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel-body { animation: panel-in .17s var(--ease); }
+  @keyframes panel-in {
+    from { transform: translateY(7px); opacity: .5; }
+  }
+  .etch-coin, .etch-drop {
+    transform-origin: 350px 274px;
+    animation: etch-in .4s var(--ease);
+  }
+  .etch-coin { --tilt: -12deg; }
+  @keyframes etch-in {
+    from { opacity: 0; transform: translateY(-36px) rotate(var(--tilt, 8deg)); }
   }
 }
 @media (prefers-reduced-motion: reduce) {

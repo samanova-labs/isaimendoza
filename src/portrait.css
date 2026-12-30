@@ -111,7 +111,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .host {
-    --recorrido: clamp(64rem, 185svh, 156rem);
+    --recorrido: clamp(32rem, 96svh, 84rem);
     --dialogue: min(100%, 65vw);
   }
   .host-stage {
@@ -290,7 +290,7 @@
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
   .host {
     --dialogue: 78vw;
-    --recorrido: 140svh;
+    --recorrido: 82svh;
   }
   .host-stage {
     height: clamp(171vw, 100svh, 196vw);
