@@ -562,3 +562,10 @@
     margin-top: 0.45em;
   }
 }
+@media (max-width: 460px) {
+  .footer-links nav {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    row-gap: 0;
+  }
+}
