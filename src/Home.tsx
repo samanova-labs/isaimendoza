@@ -45,12 +45,8 @@ function Introduction({ active, present, stop }: IntroProps) {
           </div>
         </>
       ) : (
-        <button
-          className="intro-poster"
-          type="button"
-          onClick={present}
-          aria-label={`Ver presentación de A campo abierto con Isaí, ${youtube.introDuration}`}
-        >
+        <button className="intro-poster" type="button" onClick={present}>
+          <span className="sr-only">Ver </span>
           <span className="intro-screen">
             <img className="intro-portrait" src="/fotos/58-1200.webp" srcSet={photoSet(58)}
               sizes="(max-width: 900px) 125vw, 57vw" width="1200" height="1800"
